@@ -972,8 +972,6 @@ const CHIPS = [
   ['all','All', ()=>true, null],
   ['exc','Active excursion', t=>excursion(t).k==='active', 'var(--red)'],
   ['stale','Data overdue or stale', t=>['overdue','stale'].includes(fresh(t).k), 'var(--amber-s)'],
-  ['delayed','Delayed readings', t=>!!t.last && fresh(t).delayed, 'var(--blue)'],
-  ['offline','Device offline', t=>t.conn==='offline', 'var(--slate)'],
   ['wait','Awaiting device confirmation', t=>cmdState(t)?.k==='wait', 'var(--violet)'],
   ['ending','Ending', t=>t.state==='ending', 'var(--navy)'],
   ['cxl','Cancellation pending or failed', t=>!!t.cancel && t.state!=='cancelled', 'var(--violet)'],
