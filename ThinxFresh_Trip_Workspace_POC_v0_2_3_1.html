@@ -831,7 +831,7 @@ const RULES = [
   {id:'R14', ev:'Signal', cond:'No signal value in the latest report', now:'unk', sch:'unk', why:'Missing evidence is shown as Unknown, never as healthy.', owner:'Product + Backend'},
 ];
 const RULE = Object.fromEntries(RULES.map(r=>[r.id,r]));
-const OUT = {ok:{t:'Eligible',c:'ok',rank:0}, warn:{t:'Eligible · advisory',c:'warn',rank:1}, ack:{t:'Needs acknowledgement',c:'ack',rank:2}, unk:{t:'Unknown · missing evidence',c:'unk',rank:3}, no:{t:'Not eligible',c:'no',rank:4}};
+const OUT = {ok:{t:'Eligible',c:'ok',rank:0}, warn:{t:'Eligible · advisory',c:'warn',rank:1}, ack:{t:'Needs acknowledgement',c:'ack',rank:2}, unk:{t:'Not eligible',c:'no',rank:3}, no:{t:'Not eligible',c:'no',rank:4}};
 // One fact per kind of evidence. Rules come from these facts, so the summary, the checklist and the rule list always agree.
 function readinessFacts(k){
   const f=[]; const A={trip:['R7',`In trip ${k.trip}`], scheduled:['R8',`Reserved by scheduled trip ${k.trip}`], archive:['R10',`Linked to archived trip ${k.trip}`]}[k.assign];
@@ -1470,7 +1470,7 @@ function screenCreate2(){
   const w=S.wiz, mode=w.d.start, P=S.showProp;
   const all = TRACKERS.map(k=>({k, e:eligibility(k,mode)}));
   const isAvail = x => x.k.assign==='available';
-  const flt = {available:isAvail, eligible:x=>isAvail(x)&&['ok','warn'].includes(x.e.outcome), ack:x=>isAvail(x)&&x.e.outcome==='ack', unk:x=>isAvail(x)&&x.e.outcome==='unk', noteligible:x=>isAvail(x)&&x.e.outcome==='no', assigned:x=>!isAvail(x)};
+  const flt = {available:isAvail, eligible:x=>isAvail(x)&&['ok','warn'].includes(x.e.outcome), ack:x=>isAvail(x)&&x.e.outcome==='ack', unk:x=>isAvail(x)&&x.e.outcome==='unk', noteligible:x=>isAvail(x)&&['no','unk'].includes(x.e.outcome), assigned:x=>!isAvail(x)};
   if(!P && !['available','assigned'].includes(w.tf)) w.tf='available';
   const cnt = Object.fromEntries(Object.keys(flt).map(k=>[k, all.filter(flt[k]).length]));
   const list = all.filter(flt[w.tf]).filter(x=>!w.tq || (x.k.id+' '+x.k.group).toLowerCase().includes(w.tq.toLowerCase())).sort((a,b)=>OUT[a.e.outcome].rank-OUT[b.e.outcome].rank || (b.k.contact||0)-(a.k.contact||0));
@@ -1489,7 +1489,7 @@ function screenCreate2(){
         <td data-l="Eligibility"><span class="oc ${o.c}">${e.outcome==='no'?I('ban','sm'):e.outcome==='ok'?I('check','sm'):I('alert','sm')} ${o.t}</span><div class="sub rvd">${e.hits.map(h=>h.R.id).join(' · ')}</div>${e.outcome==='unk'&&unknownBlocks()?'<div class="sub">Can\'t be used yet</div>':''}</td>`
         :`<td data-l="Battery">${k.battery?`${k.battery.v}%${battLbl(k)?` · ${battLbl(k)}`:''}`:'—'}</td><td data-l="Signal">${k.signal?k.signal.v:'—'}</td>`}
       </tr>`;}).join('')}</tbody></table>`;
-  const chips=[['available','Available'],['eligible','Eligible'],['ack','Needs acknowledgement'],['unk','Unknown'],['noteligible','Not eligible'],['assigned','Assigned elsewhere']].filter(c=>P||['available','assigned'].includes(c[0]));
+  const chips=[['available','Available'],['eligible','Eligible'],['ack','Needs acknowledgement'],['noteligible','Not eligible'],['assigned','Assigned elsewhere']].filter(c=>P||['available','assigned'].includes(c[0]));
   const left = `<div class="card"><div class="card-b" style="display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line-2)">
       <div class="toolbar"><label class="search">${I('search')}<input id="tq" type="search" placeholder="Search tracker ID or group" value="${esc(w.tq)}" aria-label="Search trackers"></label>
         <span class="sub" style="margin:0">${I('clock','sm')} ${mode==='immediate'?'Start now':'Scheduled '+schedLabel(w.d)}. Eligibility follows the start mode.</span></div>
@@ -1510,7 +1510,7 @@ function readinessPanel(k, mode, bare){
   const w=S.wiz, P=S.showProp, e=eligibility(k,mode), o=OUT[e.outcome]; const selected = w.tracker===k.id; const can=selectable(k,e), need=needsAck(e), acked = need && w.ack===ackKey(k,mode,e);
   const unkBlock = e.outcome==='unk' && unknownBlocks();
   const SEVI={ok:['check','ic-ok'],warn:['info','ic-info'],ack:['alert','ic-warn'],unk:['info','ic-warn'],no:['ban','ic-crit'],na:['info','ic-info']};
-  const STXT={ok:'OK',warn:'Advisory',ack:'Needs acknowledgement',unk:'Unknown',no:'Blocks this start',na:'Not reported'};
+  const STXT={ok:'OK',warn:'Advisory',ack:'Needs acknowledgement',unk:'Blocks this start',no:'Blocks this start',na:'Not reported'};
   const ackBox = selected && need ? `<label class="ack"><input type="checkbox" id="ack" ${acked?'checked':''}><span>${e.outcome==='unk'
       ? `I have read this warning. The tracker stays <b>Unknown</b>; I will check it before dispatch.`
       : `I have reviewed the points above. I will check the tracker's battery and condition before dispatch.`}</span></label>` : '';
