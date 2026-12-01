@@ -474,6 +474,7 @@ svg .ax{font-size:11px;fill:var(--muted);font-family:var(--f-ui)}
 .rv select.rsel#rolesel,.rv select.rsel#v2scen{max-width:210px}
 @container app (max-width:720px){ .triad,.cx-id,.shopts,.sh-grid,.fgrid2,.fgrid3{grid-template-columns:1fr} .linkbox{flex-direction:column} }
 @media (max-width:720px){ .triad,.cx-id,.shopts,.sh-grid,.fgrid2,.fgrid3{grid-template-columns:1fr} .linkbox{flex-direction:column} }
+.has-tip{cursor:help;text-decoration:underline dotted var(--faint);text-underline-offset:3px}
 </style>
 
 <div id="root"></div>
@@ -4213,8 +4214,115 @@ function positionMenu(){
   const mh=mn.offsetHeight, mw=mn.offsetWidth; let top=r.bottom-off.top+6; if(top+mh>vh-8) top=Math.max(8, r.top-off.top-mh-6); let left=Math.min(r.right-off.left-mw, vw-mw-8); if(left<8) left=8;
   mn.style.top=top+'px'; mn.style.left=left+'px';
 }
+/* Tooltips for KPIs and main features: matched on the label's own text after every render. */
+const TIPS = {
+  // Trips tabs, quick filters, columns
+  'Ongoing':'Trips that are running, or ending while the tracker confirms the stop.',
+  'Scheduled':'Trips set to start at a later date and time.',
+  'Completed':'Trips that have ended, normally or by force stop.',
+  'Archive':'Trips moved out of the active lists. Read-only; you can restore them.',
+  'All':'Every trip in this tab that matches the search and filters.',
+  'Active excursion':'The latest reading is outside the trip’s temperature or humidity limits.',
+  'Data overdue or stale':'No new reading within the expected upload time. Values shown are the last known.',
+  'Awaiting device confirmation':'A start or stop command was sent; the tracker has not confirmed it yet.',
+  'Ending':'Stop requested. Waiting for the tracker to confirm the trip has ended.',
+  'Battery critical (<15%)':'The tracker battery is below 15%. It may stop reporting before arrival.',
+  'Trip · route':'Trip name, ID, route, product and start time.',
+  'Tracker':'The tracker recording this trip.',
+  'Lifecycle · movement · command':'Trip status, the latest movement state and any pending command.',
+  'Latest reading':'The most recent temperature and humidity, with the trip’s limits.',
+  'Excursion':'Whether readings are outside limits now, and how many alerts the trip has.',
+  'Freshness · device':'How recent the data is, plus device contact, battery and signal.',
+  // Monitoring status
+  'Trip status · ThinxFresh':'The trip’s status in ThinxFresh.',
+  'Device · last confirmed state':'What the tracker last reported it is doing.',
+  'Cloud command':'The latest start or stop command and whether the tracker processed it.',
+  'Cloud acceptance':'When ThinxFresh accepted and saved the trip.',
+  'Trip lifecycle':'Current trip status and when it started.',
+  'Device start':'When the tracker confirmed it started recording this trip.',
+  'First measurement':'The first reading taken after the trip start.',
+  'Latest data':'Whether the newest reading is current, overdue or stale.',
+  'Device contact':'Whether the tracker is online and when it last reported.',
+  'Battery':'Tracker battery level from its latest report.',
+  'Movement':'Moving or idle, from the tracker’s latest report.',
+  'Current measurement':'The newest temperature and humidity reading.',
+  'Measured (device)':'When the tracker took the reading.',
+  'Received (cloud)':'When the reading reached ThinxFresh.',
+  'Delay':'Time between taking the reading and receiving it.',
+  'Cadence':'How often the tracker measures (sampling) and sends data (upload).',
+  'Long-idle alert':'Alerts when the vehicle stays idle longer than the set time.',
+  'Trends':'Temperature and humidity over the trip, with the limits.',
+  'Location history':'Positions reported by the tracker during the trip.',
+  'Alerts and excursions':'Alerts raised on this trip and time spent outside limits.',
+  'Alert events':'Number of alerts ThinxFresh raised for this trip.',
+  'Breached samples':'Readings that were outside the limits.',
+  'Time outside limits':'Estimated total time the readings were outside the limits.',
+  'Latest alert event':'The most recent alert raised on this trip.',
+  'Readings outside limits':'Periods where readings went outside the limits. Select one to investigate.',
+  'Temperature limits':'The temperature range this product must stay in.',
+  'Humidity alerts':'Whether humidity alerts are on, and the humidity range.',
+  'Estimated runtime — report-budget model':'Approximate days of battery left at the current upload interval.',
+  'Battery reading':'The battery level used for the estimate, and when it was read.',
+  'Reading freshness':'Whether the battery reading is recent enough to trust.',
+  'Upload interval used':'The upload interval the estimate is based on.',
+  'Timeline':'Everything that happened on this trip, in order.',
+  // Completed trip
+  'Cloud completion':'When the trip was completed in ThinxFresh.',
+  'Device stop confirmation':'Whether the tracker confirmed it stopped recording this trip.',
+  'Tracker reuse eligibility':'Whether this trip still blocks its tracker from a new trip. “No stop-related block” means this trip does not block it; the usual checks (battery, contact, assignment) still apply when you choose it for a new trip.',
+  'Report availability':'Whether the trip report is ready to download.',
+  'Movement during the trip':'Moving and idle states the tracker reported during the trip.',
+  'Observed idle events':'Number of separate idle periods reported.',
+  'Longest continuous idle segment':'The longest single idle period.',
+  'Total observed idle time':'All idle periods added together.',
+  'Trip readings':'All temperature and humidity readings recorded for the trip.',
+  'Data coverage':'How many readings arrived compared with the number expected.',
+  'Gaps':'Periods with no readings received.',
+  'Late readings':'Readings that arrived well after they were taken.',
+  'Configured limits':'The limits the trip was monitored against.',
+  'Evaluation':'Compliance assessments made during and at the end of the trip.',
+  'Interim assessment':'Compliance check made while the trip was running.',
+  'Final evaluation':'Compliance result for the whole trip.',
+  'Report':'The trip report and when it was generated.',
+  'Exceptions':'Excursions, alerts and data gaps on this trip.',
+  'Force stop record':'Who force stopped the trip, when and why.',
+  // Create trip
+  'Shipment details':'Step 1: trip name, route, product and start.',
+  'Tracker readiness':'Step 2: choose a tracker that is free and ready.',
+  'Monitoring':'Step 3: limits, intervals, alerts and report.',
+  'Review and start':'Step 4: check everything and start the trip.',
+  'Product profile':'Sets the temperature and humidity limits for the product.',
+  'Trip start':'Start now, or schedule the start for later.',
+  'Saved templates':'Reuse route, profile and monitoring settings from a saved template.',
+  'Review summary':'Everything you have entered so far.',
+  'Available':'Trackers not assigned to another trip.',
+  'Eligible':'Available trackers that are ready to start now.',
+  'Needs acknowledgement':'Usable, but with a warning you must confirm first.',
+  'Not eligible':'Cannot be used for this trip right now.',
+  'Assigned elsewhere':'Already assigned to another trip.',
+  // Main actions
+  'Smart summary':'A short written summary of the trip from the received data.',
+  'Create similar trip':'Start a new trip with this trip’s settings.',
+  'Share trip':'Create a view-only link for people outside ThinxFresh.',
+  'More actions':'Stop, force stop, archive and other actions.',
+  'Actions':'Stop, force stop, archive and other actions.',
+  'Stop trip':'End the trip normally. The tracker confirms at its next connection.',
+  'Force stop':'End the trip immediately in ThinxFresh, with a reason.',
+  'Move to archive':'Move the trip to the Archive tab. You can restore it later.',
+  'Open monitoring':'Open the full monitoring page for this trip.',
+  'Create trip':'Create a new trip.',
+};
+function applyTips(){
+  document.querySelectorAll('.lbl, .kpi-h, h2, h3, .evid > div > span:first-child, th, .tabs button, .chips .chip, dt, .stepper b, button.btn, #amenu [role=menuitem] span').forEach(e=>{
+    if(e.title || e.closest('.rv, .modal')) return;
+    const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim().replace(/\s+/g,' ');
+    const tip=TIPS[own] || TIPS[(e.innerText||'').split('\n')[0].trim()];
+    if(!tip) return;
+    e.title=tip; if(!e.matches('button, [role=menuitem] span')) e.classList.add('has-tip');
+  });
+}
 function postRenderV2(){
-  positionMenu();
+  positionMenu(); applyTips();
   if(S.menu && S.menu.focus!=null){ const it=[...document.querySelectorAll('#amenu [role=menuitem]')]; const x=it[Math.max(0,Math.min(it.length-1,S.menu.focus))]; if(x) x.focus({preventScroll:true}); S.menu.focus=null; }
 }
 function closeModalV2(){
