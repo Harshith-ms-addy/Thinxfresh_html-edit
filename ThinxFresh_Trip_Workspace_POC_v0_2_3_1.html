@@ -1079,7 +1079,7 @@ function screenTrips(){
   const inner = `
     <div class="tabs" role="tablist">${TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" class="${S.tab===k?'on':''}" data-tab="${k}">${l}<em class="num">${S.dataState==='normal'?counts[k]:'–'}</em></button>`).join('')}</div>
     ${toolbar}${obsNote}${S.dataState==='normal'?chipBar:''}
-    ${S.tab==='archived'?`<div class="callout c-neutral">${I('info')}<div>Proposed rule ${T.dep('D14')} pending GND: only completed trips can be archived, archived trips are read-only, and restore returns a trip to the tab it came from. TRP-2790 was archived from Ongoing before this rule (behaviour documented in M1 p14), so it keeps “Restore to Ongoing”. Whether archiving releases the tracker is not decided, so linked trackers stay blocked by R10.</div></div>`:''}
+    
     <div class="card">${body}
       ${showPager?`<div class="pager"><span class="num">${(S.page-1)*S.per+1}–${Math.min(S.page*S.per,total)} of ${total} · ${sortLbl}</span>
       <span style="display:flex;gap:6px;align-items:center"><button class="btn sm" data-page="-1" ${S.page<=1?'disabled':''} aria-label="Previous page">${I('chevL')}</button><span class="num">Page ${S.page} of ${pages}</span><button class="btn sm" data-page="1" ${S.page>=pages?'disabled':''} aria-label="Next page">${I('chevR')}</button></span></div>`:''}
@@ -1141,8 +1141,8 @@ function tblScheduled(rows){
 function reportCell(t){
   if(t.report==='ready') return `<button class="btn sm" data-toast="Demo only: existing PDF report download.">${I('download')} PDF</button> <button class="btn sm" data-toast="Demo only: existing Excel report download.">Excel</button>`;
   if(!S.showProp) return `<button class="btn sm" disabled title="Report is not available for this trip">Report</button><div class="sub">Report is not available for this trip ${T.obs('S16')}</div>`;
-  const m = {pending:['Generating','p-blue','Usually ready within minutes after completion.'], unavailable0:['Unavailable','p-slate',REPORT_REASONS[0]], failed:['Failed','p-red','Generation failed. Retry available.']}[t.report];
-  if(!m) return `<span class="pill p-hatch">Status not available</span> ${T.dep('D08')}<div class="sub">No report record for this trip. ${t.forceStop?'Force stop does not create one.':''}</div>`;
+  const m = {pending:['Generating','p-blue',''], unavailable0:['Unavailable','p-slate',REPORT_REASONS[0]], failed:['Failed','p-red','Generation failed. Retry available.']}[t.report];
+  if(!m) return `<span class="pill p-hatch">Status not available</span> ${T.dep('D08')}<div class="sub">No report record for this trip.</div>`;
   return `<span class="pill ${m[1]}">${m[0]}</span> ${T.dep('D08')}<div class="sub">${m[2]}</div>${t.report==='failed'?`<button class="btn sm" data-toast="Demo only: would retry report generation.">Retry</button>`:''}`;
 }
 /* Cloud completion, device stop and tracker reuse are three separate facts (proposed definitions, D03/D12).
