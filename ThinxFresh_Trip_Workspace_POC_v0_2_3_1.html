@@ -1240,7 +1240,7 @@ function peek(){
   if(!S.showProp) b = peekObs(t, sec);
   else if(t.state==='scheduled'){
     const el=eligibility(schedTracker(t),'scheduled');
-    b = sec('Lifecycle', T.obs('S06'), `<dl class="kv"><dt>Status</dt><dd>${lifePill(t)}</dd><dt>Scheduled start</dt><dd>${fmtZ(t.sched,t.tz)}${t.tz!==VIEWER_TZ?`<div class="sub">Your time ${fmtZ(t.sched,VIEWER_TZ)}</div>`:''}<div class="sub">Stored as ${utcLabel(t.sched)}</div></dd><dt>Created</dt><dd>${dt(t.created)}</dd></dl><div class="callout c-neutral">${I('info')}<div>The trip stays Scheduled until the server-side start succeeds (S06). The device then starts when it processes the trip-start command at its next connection (M2 p19).</div></div>`)
+    b = sec('Lifecycle', T.obs('S06'), `<dl class="kv"><dt>Status</dt><dd>${lifePill(t)}</dd><dt>Scheduled start</dt><dd>${fmtZ(t.sched,t.tz)}${t.tz!==VIEWER_TZ?`<div class="sub">Your time ${fmtZ(t.sched,VIEWER_TZ)}</div>`:''}</dd><dt>Created</dt><dd>${dt(t.created)}</dd></dl>`)
       + sec('Device evidence', T.obs('S14'), `<div class="evid"><div><span>Device contact</span><b>${t.conn==='online'?'Online':'Offline'}</b><span>contact ${ago(t.lastContact)}</span></div><div><span>Battery</span><b>${t.battery?t.battery.v+'%':NA}</b><span>as of ${dt(t.battery&&t.battery.at)}</span></div></div>`)
       + sec('Pre-start readiness', T.prop()+T.dep('D11'), `<div><span class="oc ${OUT[el.outcome].c}">${OUT[el.outcome].t}</span></div>${el.hits.map(h=>`<div class="sub">${h.dim}: ${h.text}. <span class="rvd">${h.R.id}: ${h.R.why}</span></div>`).join('')}`);
   } else if(t.state==='completed'){
@@ -1251,7 +1251,7 @@ function peek(){
       : 'No device stop record is kept with this trip. Whether the device stopped is unknown.';
     b = restoredNote(t) + sec('Cloud trip status', T.obs('S16'), `<dl class="kv"><dt>Status</dt><dd>${lifePill(t)}</dd><dt>Started</dt><dd>${dt(t.started)}</dd><dt>Ended</dt><dd>${dt(t.ended)} (${durTxt(t)})</dd>${t.forceStop?`<dt>Force stop</dt><dd>${dt(t.forceStop.at)} · ${esc(t.forceStop.reason)}</dd>`:''}<dt>Compliance</dt><dd>${complianceTxt(t)}</dd><dt>Last recorded movement</dt><dd>${t.move?t.move.v:NA}</dd><dt>Final measurement</dt><dd>${t.last?`${readTxt(t)} · measured ${dt(t.last.m)}`:'No readings received'}</dd></dl>`)
       + sec('Device stop status', T.prop()+T.dep('D12'), `<div>${devDoneCell(t).split('<div class="sub">')[0]}</div><div class="sub">${dsText}</div>`)
-      + sec('Tracker reuse', T.prop()+T.dep('D11'), `<div><span class="oc ${d.k==='ok'?'ok':d.k==='wait'?'no':'unk'}">${d.reuse}</span></div>${trackerLink(t)}<div class="sub">Cloud completion alone never makes the tracker eligible for a new trip.</div>`)
+      + sec('Tracker reuse', T.prop()+T.dep('D11'), `<div><span class="oc ${d.k==='ok'?'ok':d.k==='wait'?'no':'unk'}">${d.reuse}</span></div>${trackerLink(t)}`)
       + sec('Alert metrics', T.dep('D05')+T.dep('D07'), `<dl class="kv"><dt>Alert events</dt><dd>${t.alerts==null?NA:t.alerts}</dd><dt>Breached samples</dt><dd>${t.samples&&t.samples.total!=null?`${t.samples.b.toLocaleString('en-IN')} of ${t.samples.total.toLocaleString('en-IN')}`:NA}</dd><dt>Time out of limits</dt><dd>${t.samples?dur(t.samples.dur*MIN):NA} ${T.prop()}</dd></dl>${t.id==='TRP-2852'?`<div class="callout c-info">${I('info')}<div>One alert event can cover many breached samples: here one humidity alert event covers ${t.samples?t.samples.b.toLocaleString('en-IN'):NA} breached samples across the received readings (UX14).</div></div>`:''}`)
       + sec('Report', T.obs('S17'), reportCell(t));
   } else {
