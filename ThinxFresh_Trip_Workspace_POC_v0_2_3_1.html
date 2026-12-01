@@ -1456,13 +1456,7 @@ function side(){
       ${row('Limits', d.thr?`<span id="sum-lim">${d.thr.tmin} to ${d.thr.tmax} °C${overridesOf(d).some(k=>k[0]==='t')?' (override)':''}</span>`:(P_?`${P_.tmin} to ${P_.tmax} °C`:''))}${row('Humidity alerts', d.thr?`<span id="sum-hum">${d.thr.hum?`On · ${humRange(nOrNull(d.thr.hmin),nOrNull(d.thr.hmax))||'limits needed'}${overridesOf(d).some(k=>k[0]==='h')||(d.thr.hum&&!profHasH(P_))?' (trip)':''}`:'Off'}</span>`:(P_?(profHasH(P_)?`On · ${humRange(P_.hmin,P_.hmax)}`:'Off'):''))}${row('Sampling / upload', `${minLbl(d.sampling)} / ${minLbl(d.upload)}${d.sampling===15&&d.upload===60?' (defaults)':''}`)}${row('Alert emails', d.emails.length?String(d.emails.length):'')}${row('Report timezone', `${d.report.tz||d.tz} (${fmtOff(isNaN(schedTs(d))?NOW:schedTs(d),d.report.tz||d.tz)})`)}
       ${row('Long-idle alert', d.idle.on?`On · ${minLbl(d.idle.min)}`:'Off')}${w.repeat?row(w.repeat.kind==='trip'?'Repeat of':'Template', esc(w.repeat.kind==='trip'?w.repeat.from:w.repeat.name)):''}
       ${row('Final action', d.start==='immediate'?'Start trip':d.start==='scheduled'?'Schedule trip':'')}
-    </div></div>
-    <div class="card"><div class="card-h"><h3>What decides the trip data</h3></div><div class="card-b"><div class="tl">
-      <div class="tl-i"><span class="dt n"></span><div><strong>Trip start timestamp</strong><span>${d.start==='immediate'?'When you select Start trip.':'The scheduled time in the chosen timezone, not when you saved it.'} (M2 p18)</span></div></div>
-      <div class="tl-i"><span class="dt v"></span><div><strong>Device processes the start command</strong><span>At its next connection. There is no guaranteed time: Standby check-ins are roughly every 12 h (M2 p19), but a connection is not guaranteed. ${S.showProp?'Shown as awaiting device confirmation (proposed, D03).':''}</span></div></div>
-      <div class="tl-i"><span class="dt b"></span><div><strong>Readings arrive</strong><span>Each upload carries buffered readings. Measurement time decides trip inclusion, not arrival time (M2 p18).</span></div></div>
-      <div class="tl-i"><span class="dt"></span><div><strong>Not recoverable</strong><span>Readings never taken, for example while in Standby, cannot be added later (M2 p18).</span></div></div>
-    </div></div></div></aside>`;
+    </div></div></aside>`;
 }
 function trkComm(k){ if(!k.contact) return {text:'Never', sub:'No contact since registration', warn:true}; return {text:ago(k.contact), sub:dt(k.contact), warn:k.conn!=='online'}; }
 const battLbl = k => k.battery ? (k.battery.state || (battCrit(k.battery)?'Critical':'')) : '';
