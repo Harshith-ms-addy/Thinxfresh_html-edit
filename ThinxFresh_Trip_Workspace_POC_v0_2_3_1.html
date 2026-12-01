@@ -966,7 +966,7 @@ function shell(inner, {crumb='', title='', right=''}={}){
 /* ============================================================
    SCREEN 1 · Trip workspace
    ============================================================ */
-const TABS = [['ongoing','Ongoing'],['scheduled','Scheduled'],['completed','Completed'],['cancelled','Cancelled'],['archived','Archive']];
+const TABS = [['ongoing','Ongoing'],['scheduled','Scheduled'],['completed','Completed'],['archived','Archive']];
 const inTab = {ongoing:['ongoing','ending'], scheduled:['scheduled'], completed:['completed'], cancelled:['cancelled'], archived:['archived']};
 const CHIPS = [
   ['all','All', ()=>true, null],
@@ -974,7 +974,6 @@ const CHIPS = [
   ['stale','Data overdue or stale', t=>['overdue','stale'].includes(fresh(t).k), 'var(--amber-s)'],
   ['wait','Awaiting device confirmation', t=>cmdState(t)?.k==='wait', 'var(--violet)'],
   ['ending','Ending', t=>t.state==='ending', 'var(--navy)'],
-  ['cxl','Cancellation pending or failed', t=>!!t.cancel && t.state!=='cancelled', 'var(--violet)'],
   ['batt','Battery critical (<15%)', t=>battCrit(t.battery), 'var(--amber-s)'],
 ];
 function matches(t){
@@ -4193,7 +4192,6 @@ function tripActions(t){
   if(live || st==='scheduled' || cx) L.push({g:'End or cancel'});
   const rs=authz('stop'), rf=authz('force'), ra=authz('archive'), rd=authz('del');
   if(live){ L.push({k:'stop', l:'Stop trip', d:'Normal end: completes after the device confirms', ok:rs.ok&&st==='ongoing'&&!cx, why:!rs.ok?rs.why:st==='ending'?'A stop is already in progress.':'A cancellation is in progress.', i:'stop', restricted:!rs.ok}); }
-  if(live || st==='scheduled') L.push({k:'cancel', l: t.cancel&&t.cancel.status==='failed' ? 'Retry cancellation' : 'Cancel trip', d:'Created by mistake, test or no longer needed. Record kept as Cancelled', ok:ce.ok, why:ce.why, i:'ban', danger:true, restricted:!authz('cancel').ok});
   if(live) L.push({k:'force', l:'Force stop', d:'Device damaged or lost: completes without device confirmation', ok:rf.ok&&!cx, why:!rf.ok?rf.why:'A cancellation is in progress.', i:'alert', danger:true, restricted:!rf.ok});
   if(st==='scheduled') L.push({k:'del', l:'Delete scheduled trip', d:'Removes the trip before its start (existing action, M1 p11)', ok:rd.ok, why:rd.why, i:'x', danger:true, restricted:!rd.ok});
   L.push({g:'Records'});
@@ -4291,13 +4289,6 @@ function tblCancelled(rows){
 
 /* ---------- Review-pack scenarios (prototype only) ---------- */
 const V2SCEN = [
-  ['C1','Cancel an active trip · device confirms','TRP-3134'],
-  ['C2','Cancel while the device is offline','TRP-3079'],
-  ['C3','Cancel before the start command is processed','TRP-3112'],
-  ['C3b','Start already fetched by the device (race)','TRP-3110'],
-  ['C4','Cancellation fails · action required','TRP-3104'],
-  ['C5','Duplicate cancellation attempt','TRP-3098'],
-  ['C6','Cancel a scheduled trip created by mistake','TRP-3121'],
   ['R1','Create similar trip from a completed trip','TRP-2890'],
   ['H1','Share trip','TRP-3104'],
   ['E1','Edit a scheduled trip','TRP-3130'],
