@@ -1054,8 +1054,7 @@ function screenTrips(){
   const counts = Object.fromEntries(TABS.map(([k])=>[k, TRIPS.filter(t=>inTab[k].includes(t.state)).length]));
   let rows = all.filter(matches); let chipBar='';
   if(S.tab==='ongoing' && S.showProp){
-    chipBar = `<div class="chips" role="group" aria-label="Quick filters">${CHIPS.map(([k,l,fn,c])=>`<button class="chip ${S.chip===k?'on':''}" data-chip="${k}" aria-pressed="${S.chip===k}">${c?`<span class="sw" style="background:${c}"></span>`:''}${l} <b class="num">${rows.filter(fn).length}</b>${k==='batt'?T.obs('S01'):k!=='all'?T.prop():''}</button>`).join('')}</div>
-      <div class="scope">Counts are trips in the Ongoing tab (Ongoing + Ending) within your scope (Admin, all users) that match the search and filters above. ${T.obs('UX01')}</div>`;
+    chipBar = `<div class="chips" role="group" aria-label="Quick filters">${CHIPS.map(([k,l,fn,c])=>`<button class="chip ${S.chip===k?'on':''}" data-chip="${k}" aria-pressed="${S.chip===k}">${c?`<span class="sw" style="background:${c}"></span>`:''}${l} <b class="num">${rows.filter(fn).length}</b>${k==='batt'?T.obs('S01'):k!=='all'?T.prop():''}</button>`).join('')}</div>`;
     const fn = (CHIPS.find(c=>c[0]===S.chip)||CHIPS[0])[2]; rows = rows.filter(fn);
     rows.sort((a,b)=>attention(b)-attention(a) || (b.last?.r||0)-(a.last?.r||0));
   } else if(S.tab==='ongoing') rows.sort((a,b)=>b.started-a.started);
